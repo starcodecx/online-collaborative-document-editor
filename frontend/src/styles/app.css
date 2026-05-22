@@ -1,0 +1,637 @@
+* { box-sizing: border-box; }
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  color: #1f2937;
+  background: #f6f7f9;
+}
+
+button, input, select, textarea { font: inherit; }
+
+button {
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+button.secondary { background: #334155; }
+button.danger { background: #dc2626; }
+button.ghost {
+  color: #334155;
+  background: #e5e7eb;
+}
+
+input, select, textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 9px 10px;
+  background: #fff;
+}
+
+label { display: grid; gap: 6px; color: #475569; font-size: 14px; }
+
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+.sidebar {
+  background: #111827;
+  color: #e5e7eb;
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.brand { font-size: 19px; font-weight: 700; }
+.sidebar nav { display: grid; gap: 8px; }
+
+.sidebar a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.sidebar a.router-link-active { background: #1f2937; color: #fff; }
+.account { margin-top: auto; display: grid; gap: 10px; }
+.main { padding: 24px; min-width: 0; }
+
+.panel {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.grid { display: grid; gap: 14px; }
+.doc-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.doc-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.doc-card h3 { margin: 0; font-size: 18px; }
+.meta { color: #64748b; font-size: 13px; }
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #eef2ff, #f8fafc 45%, #ecfeff);
+}
+
+.login-box { width: min(420px, 100%); }
+.login-box h1 { margin: 0 0 8px; }
+.quick-users { display: flex; gap: 8px; margin-top: 16px; }
+.quick-users button { flex: 1; }
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+}
+
+.editor-panel { min-width: 0; }
+.editor-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.editor-title { font-size: 22px; font-weight: 700; }
+.quill-wrap { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+.ql-container { min-height: calc(100vh - 260px); font-size: 16px; }
+.side-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.side-tabs button { flex: 1; padding: 8px; background: #e5e7eb; color: #334155; }
+.side-tabs button.active { background: #2563eb; color: #fff; }
+
+.comment { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
+.comment mark { background: #fef08a; }
+.comment.resolved { opacity: .72; }
+.comment-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.reply-list { display: grid; gap: 6px; margin: 8px 0 0 10px; padding-left: 10px; border-left: 2px solid #e5e7eb; }
+.reply { color: #475569; font-size: 13px; }
+.selection-box { background: #fef9c3; border: 1px solid #fde68a; border-radius: 6px; padding: 8px; color: #713f12; }
+.permission-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.permission-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.stat { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+.stat strong { display: block; font-size: 26px; margin-top: 4px; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; border-bottom: 1px solid #e5e7eb; padding: 10px; font-size: 14px; }
+
+/* 编辑器页独立滚动布局：左侧正文滚动，右侧评论/版本/权限滚动，工具栏保持横向布局。 */
+.editor-layout {
+  height: calc(100vh - 48px);
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.editor-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editor-header {
+  flex: 0 0 auto;
+}
+
+.quill-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 保持 Quill 工具栏横向排列，避免按钮竖排错位。 */
+.quill-wrap .ql-toolbar {
+  flex: 0 0 auto;
+  display: block !important;
+  white-space: normal;
+}
+
+.quill-wrap .ql-toolbar .ql-formats {
+  display: inline-block !important;
+  vertical-align: middle;
+  margin-right: 15px;
+}
+
+.quill-wrap .ql-toolbar button,
+.quill-wrap .ql-toolbar .ql-picker {
+  display: inline-block !important;
+  vertical-align: middle;
+}
+
+/* 只让正文区域滚动，工具栏固定在编辑器上方。 */
+.quill-wrap .ql-container {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.quill-wrap .ql-editor {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 右侧评论 / 版本 / 权限区域独立滚动。 */
+.editor-layout > .panel {
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.editor-layout > .panel .side-tabs {
+  flex: 0 0 auto;
+}
+
+.editor-layout > .panel > .grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+
+/* 远程协作者光标标签保持可见，避免演示时只剩一条光标线。 */
+.ql-cursors,
+.ql-cursor,
+.ql-cursor-caret-container,
+.ql-cursor-flag {
+  pointer-events: none;
+}
+
+.ql-cursor .ql-cursor-flag,
+.ql-cursor-flag {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .editor-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+
+  .editor-panel,
+  .quill-wrap,
+  .editor-layout > .panel,
+  .editor-layout > .panel > .grid {
+    min-height: initial;
+    max-height: none;
+    overflow: visible;
+    display: block;
+  }
+
+  .quill-wrap .ql-container {
+    min-height: calc(100vh - 260px);
+    overflow: visible;
+  }
+
+  .quill-wrap .ql-editor {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* 评论批注模块显示修复：
+   1. 不改选区逻辑；
+   2. 评论列表、版本列表、权限列表仍按原样纵向排列并由右侧栏整体滚动；
+   3. 只有某条评论的正文内容过长时，该正文区域内部出现纵向滚动。 */
+.comments-grid {
+  gap: 14px;
+}
+
+.selection-box {
+  background: #fef9c3;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 9px 10px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.selection-box strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #713f12;
+  font-size: 14px;
+}
+
+.selection-preview {
+  color: #1f2937;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.selection-empty {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  border-style: dashed;
+  color: #64748b;
+}
+
+.comment-input {
+  min-height: 86px;
+  height: 86px;
+  max-height: 86px;
+  resize: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 关键：评论卡片本身不要限高、不要内部滚动，否则版本列表和评论列表会被挤压。 */
+.editor-layout > .panel > .grid > .comment,
+.comment {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 0;
+}
+
+.comment > strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.comment-anchor {
+  margin: 6px 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.comment-anchor span {
+  color: #64748b;
+}
+
+.comment-anchor mark {
+  background: #fef08a;
+  color: #1f2937;
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 只限制评论正文内容本身；短评论自然显示，长评论在这里单独下滑查看。 */
+.comment-content {
+  display: block;
+  width: 100%;
+  max-height: 118px;
+  margin: 8px 0;
+  padding-right: 6px;
+  color: #1f2937;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.reply-list {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0 10px;
+  padding-left: 10px;
+  border-left: 2px solid #e5e7eb;
+}
+
+.reply {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.reply-actions {
+  align-items: flex-start;
+}
+
+.reply-actions input {
+  min-width: 0;
+}
+
+/* 明确恢复版本/权限项的正常显示，避免被评论长内容样式影响。 */
+.editor-layout > .panel > section.grid:not(.comments-grid) > .comment {
+  overflow: visible;
+  max-height: none;
+  padding: 10px 0;
+}
+
+.editor-layout > .panel > section.grid:not(.comments-grid) > .comment p,
+.editor-layout > .panel > section.grid:not(.comments-grid) > .comment .meta {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+}
+
+
+
+/* 当前批注选区完整显示，不压缩、不单独滚动；评论内容过长时只限制 .comment-content。 */
+.selection-box {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.selection-preview {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* share-module-styles: 文档分享模块界面 */
+.share-panel {
+  gap: 16px;
+}
+
+.share-intro {
+  padding: 14px 16px;
+  border: 1px solid #dbe7f5;
+  border-radius: 12px;
+  background: #f8fbff;
+  color: #334155;
+}
+
+.share-intro strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #0f172a;
+  font-size: 16px;
+}
+
+.share-intro p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.share-section-card,
+.public-share-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.share-section-title {
+  color: #0f172a;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.share-password-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.share-password-toggle input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+
+.share-password-toggle span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.share-password-toggle strong {
+  color: #0f172a;
+  font-size: 15px;
+}
+
+.share-password-toggle small {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.share-password-input {
+  width: 100%;
+}
+
+.share-primary-btn {
+  width: fit-content;
+  min-width: 140px;
+}
+
+.share-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.share-status.enabled {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.share-status-text {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.share-label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.share-link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.share-url-input {
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  color: #334155;
+}
+
+.share-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-empty-card {
+  padding: 14px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.share-page {
+  min-height: 100vh;
+  background: #f1f5f9;
+  padding: 32px;
+}
+
+.public-share-card {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.share-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.share-head h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.share-password-box {
+  max-width: 420px;
+  display: grid;
+  gap: 12px;
+}
+
+.share-state,
+.share-error {
+  padding: 20px;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.share-error {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.share-viewer-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.share-quill-viewer .ql-container {
+  min-height: 520px;
+  background: #fff;
+}
+
+.share-quill-viewer .ql-editor {
+  font-size: 16px;
+  line-height: 1.75;
+}

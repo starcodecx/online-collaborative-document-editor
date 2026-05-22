@@ -1,0 +1,23 @@
+{
+  "name": "collab-doc-sharedb-server",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "rich-text": "^4.1.0",
+    "sharedb": "^5.2.2",
+    "sharedb-mongo": "^5.0.0",
+    "websocket-json-stream": "^0.0.3",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

@@ -1,0 +1,108 @@
+CREATE DATABASE IF NOT EXISTS collab_doc DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE collab_doc;
+
+DROP TABLE IF EXISTS operation_logs;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS versions;
+DROP TABLE IF EXISTS permissions;
+DROP TABLE IF EXISTS share_links;
+DROP TABLE IF EXISTS document_tags;
+DROP TABLE IF EXISTS documents;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password VARCHAR(120) NOT NULL,
+  nickname VARCHAR(64) NOT NULL,
+  email VARCHAR(120),
+  role VARCHAR(20) NOT NULL DEFAULT 'USER',
+  status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(64) NOT NULL,
+  owner_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE documents (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(160) NOT NULL,
+  summary VARCHAR(500),
+  owner_id BIGINT NOT NULL,
+  category_id BIGINT,
+  visibility VARCHAR(20) NOT NULL DEFAULT 'PRIVATE',
+  share_password VARCHAR(80),
+  collab_doc_id VARCHAR(80) NOT NULL UNIQUE,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE document_tags (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  document_id BIGINT NOT NULL,
+  tag VARCHAR(40) NOT NULL
+);
+
+CREATE TABLE share_links (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  document_id BIGINT NOT NULL,
+  token VARCHAR(80) NOT NULL UNIQUE,
+  password VARCHAR(80),
+  enabled TINYINT NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE permissions (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  document_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_doc_user (document_id, user_id)
+);
+
+CREATE TABLE versions (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  document_id BIGINT NOT NULL,
+  version_no INT NOT NULL,
+  title VARCHAR(160) NOT NULL,
+  content_json LONGTEXT NOT NULL,
+  created_by BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE comments (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  document_id BIGINT NOT NULL,
+  parent_id BIGINT,
+  user_id BIGINT NOT NULL,
+  anchor_index INT NOT NULL DEFAULT 0,
+  anchor_length INT NOT NULL DEFAULT 0,
+  selected_text VARCHAR(500),
+  content VARCHAR(1000) NOT NULL,
+  resolved TINYINT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE operation_logs (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT,
+  action VARCHAR(80) NOT NULL,
+  target_type VARCHAR(40),
+  target_id BIGINT,
+  detail VARCHAR(1000),
+  ip VARCHAR(80),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (username, password, nickname, email, role)
+VALUES
+('admin', '{noop}123456', '系统管理员', 'admin@example.com', 'ADMIN'),
+('alice', '{noop}123456', 'Alice', 'alice@example.com', 'USER'),
+('bob', '{noop}123456', '协作者', 'bob@example.com', 'USER');

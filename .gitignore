@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+collab-server/node_modules/
+
+# Build outputs
+backend/target/
+frontend/dist/
+target/
+dist/
+.vite/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Temporary migration / patch / backup files
+backup-*/
+apply-collab-*.ps1
+apply-collab-*.cjs
+install-share-module*.cjs
+*.patch
+
+# Local environment override files
+.env
+.env.*
+application-local.yml
+application-dev.yml

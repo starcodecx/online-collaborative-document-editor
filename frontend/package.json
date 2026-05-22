@@ -1,0 +1,26 @@
+{
+  "name": "collab-doc-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "axios": "^1.7.9",
+    "events": "^3.3.0",
+    "file-saver": "^2.0.5",
+    "inherits": "^2.0.4",
+    "lucide-vue-next": "^0.468.0",
+    "quill": "1.3.7",
+    "quill-cursors": "^4.3.0",
+    "rich-text": "^4.1.0",
+    "sharedb": "^5.2.2",
+    "util": "^0.12.5",
+    "vite": "^6.0.7",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  }
+}

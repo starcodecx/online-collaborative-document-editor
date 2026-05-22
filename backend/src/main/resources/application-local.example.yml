@@ -1,0 +1,7 @@
+# 本地运行示例：不要把真实密码提交到公开仓库。
+# 使用方式：复制为 application-local.yml，并在启动时指定 spring.profiles.active=local，或直接把值配置为环境变量。
+spring:
+  datasource:
+    password: "你的MySQL密码"
+app:
+  jwt-secret: "请换成你自己的至少32位随机密钥"
